@@ -1159,4 +1159,63 @@ export const BRIEFS = {
     out: 'Return a plain list of those `shift_id`s, smallest first, empty if every shift is fine.',
     fine: ['A shift that ends at the hour it starts breaks the first rule.', 'A shift with 0 cups is fine.'],
   },
+
+  // ── Insurance support (insurance.js), interview prep ──
+  s57: {
+    get: [['`edi_messages` holds one row per electronic message a software house sent:', { msg_id: 'the message', software_house: 'the company whose quoting software sent it (SSP, Acturis, Open GI)', received_ts: 'when it arrived, as text like 2026-11-30 09:14', status: '`ok` or `failed`', error_code: 'why it failed, like E104 (empty when it didn\'t)' }]],
+    want: ['Today is 1 December 2026. Keep the messages that **failed** on **30 November**', 'Count them for each software house and error code'],
+    out: 'Return `software_house`, `error_code` and `failures`, biggest count first, then by software house, then error code.',
+    fine: ['A message just before or just after midnight belongs to that other day.', 'At work, in Postgres: `received_ts::date = CURRENT_DATE - 1`.'],
+  },
+  s58: {
+    get: [
+      ['`policies` holds the policies customers bought:', { policy_id: 'the policy', quote_id: 'the quote it came from', broker_id: 'the broker who sold it', premium: 'the price actually charged (written)' }],
+      ['`quotes` holds the prices given:', { quote_id: 'the quote', premium: 'the price quoted' }],
+    ],
+    want: ['Match each policy to its quote', 'Keep the policies charged **less** than they were quoted', 'Work out the shortfall: quoted minus written, rounded to 2 places'],
+    out: 'Return `policy_id`, `broker_id`, `quoted`, `written` and `shortfall`, biggest shortfall first, then by policy.',
+    fine: ['Charged exactly the quote: not leakage, leave it out.', 'Charged more than the quote: leave it out too.'],
+  },
+  s59: {
+    get: [['`quotes` holds last week\'s price requests:', { quote_id: 'the request', software_house: 'whose software asked', status: '`quoted` (got a price), `declined` (the rules said no) or `error` (something broke)' }]],
+    want: ['For each software house, count the requests', 'Work out the percentage that were `quoted`, rounded to 1 place', 'Count the errors'],
+    out: 'Return `software_house`, `requests`, `quotability_pct` and `errors`, lowest quotability first, then by software house.',
+    fine: ['A software house with no errors shows 0, not empty.', 'Declined isn\'t an error: the rules worked, the answer was no.'],
+  },
+  s60: {
+    get: [['`quotes` holds price requests:', { quote_id: 'the request', scheme_id: 'the product it was for, like MOTOR-A', quote_ts: 'when, as text like 2026-11-24 15:20', premium: 'the price given (empty if none)', status: '`quoted`, `declined` or `error`' }]],
+    want: ['New prices went live at midnight on 25 November 2026', 'Keep the `quoted` requests from 18 November to 1 December, both days included', 'Label each `before` or `after` the release', 'For each scheme and label, count them and average the premium (2 places)'],
+    out: 'Return `scheme_id`, `period`, `quotes` and `avg_premium`. Row order doesn\'t matter.',
+    fine: ['A quote at exactly midnight on the 25th is `after`.', 'Declined and errored requests have no real price, so leave them out.', 'At work you\'d compare the change with what pricing intended, say +3%.'],
+  },
+  s61: {
+    get: [
+      ['`edi_messages` holds the electronic messages:', { msg_id: 'the message', policy_id: 'the policy it was about', software_house: 'who sent it', status: '`ok` or `failed`', resolved_ts: 'when someone fixed it, empty (NULL) if nobody has' }],
+      ['`policies` holds:', { policy_id: 'the policy', inception_date: 'the day cover started' }],
+    ],
+    want: ['Today is 1 December 2026. Keep the **failed** messages nobody has fixed yet', 'Work out the whole days from the policy\'s start to today'],
+    out: 'Return `msg_id`, `policy_id`, `software_house` and `days_since_start`, most days first, then by message.',
+    fine: ['An `ok` message has an empty `resolved_ts` too, because there was nothing to fix. Leave those out.', 'In SQLite, days between dates is `julianday(later) - julianday(earlier)`. At work, in Postgres: `CURRENT_DATE - p.inception_date`.'],
+  },
+  s62: {
+    get: [['`mid_submissions` holds one row per policy sent to the Motor Insurance Database:', { policy_id: 'the policy', effective_date: 'the day cover starts', loaded_date: 'the day it reached the database, empty (NULL) if not yet' }]],
+    want: ['Group the policies by the month of `effective_date`, written like 2026-11', 'Count every policy', 'Work out the percentage loaded within 7 days, rounded to 1 place'],
+    out: 'Return `month`, `records` and `pct_within_7d`, in month order.',
+    fine: ['Loaded exactly 7 days after: within.', 'Not loaded yet: still counted in `records`, and a miss.', 'At work, in Postgres: `DATE_TRUNC(\'month\', effective_date)` and `loaded_date - effective_date <= 7`.'],
+  },
+  s63: {
+    get: [
+      ['`brokers` holds the firms that sell the policies:', { broker_id: 'the broker', broker_name: 'its name', active_flag: '1 if switched on to sell, 0 if not' }],
+      ['`quotes` holds price requests:', { quote_id: 'the request', broker_id: 'who asked', quote_ts: 'when, as text like 2026-11-14 10:00' }],
+    ],
+    want: ['Today is 1 December 2026: the last 30 days start on 1 November', 'Find the **active** brokers with **no** quotes since then'],
+    out: 'Return `broker_id` and `broker_name`, by broker.',
+    fine: ['A broker whose last quote was in October counts as quiet.', 'Brokers that are switched off don\'t count.', 'At work, in Postgres: `active_flag = TRUE` and `quote_ts >= CURRENT_DATE - 30`.'],
+  },
+  s64: {
+    get: [['`edi_messages` holds the electronic messages:', { msg_id: 'the message', received_ts: 'when it arrived, as text like 2026-11-30 09:14', status: '`ok` or `failed`' }]],
+    want: ['Count the failures each day (every day has some)', 'For each day, average the failures of the **7 days before** it, rounded to 1 place', 'Flag the day `SPIKE` when its failures are more than 1.5 times that average'],
+    out: 'Return `day`, `failures`, `prev_7d_avg` and `flag`, newest day first.',
+    fine: ['The day itself isn\'t part of its own average.', 'Near the start there are fewer than 7 days before: average what there is. The first day has none, so its average and flag stay empty.', 'At work this runs every morning in Redash with an alert.'],
+  },
 };

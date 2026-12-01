@@ -238,4 +238,13 @@ export const CAFE_TITLES = {
   c15: 'Sign-ups by month, from two systems',
   c16: "Shifts that can't be right",
   c17: 'Flag the impossible shifts',
+  // Insurance support (insurance.js): interview prep, the one set outside the café
+  s57: "Yesterday's failed messages, by who and why",
+  s58: 'Sold for less than the quote',
+  s59: 'How often each software house gets a price',
+  s60: 'Did the new prices land as planned?',
+  s61: 'Unfixed failures, oldest first',
+  s62: 'Reaching the Motor Insurance Database in time',
+  s63: 'Brokers who went quiet',
+  s64: 'Is today a bad day for failures?',
 };

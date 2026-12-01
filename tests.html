@@ -211,6 +211,8 @@ function syncChecks() {
   TRACK_GROUPS.filter((g) => !OLD_STAGES[g.id] || !g.ink).forEach((g) => fails.push([g.id, 'A stage needs an entry in store.js OLD_STAGES and an ink for its badge.']));
   const untagged = findProblems('cleaning').filter((hit) => !hit.p.tags.includes('cleaning'));
   expect('cleaning topic', !untagged.length, `the Data cleaning search should only find tagged questions, found ${untagged.map((h) => h.p.id).join(', ')}`);
+  const strays = findProblems('insurance').filter((hit) => !hit.p.tags.includes('insurance') || hit.p.lang !== 'sql');
+  expect('insurance set', !strays.length, `the Insurance support search should only find tagged SQL questions, found ${strays.map((h) => h.p.id).join(', ')}`);
   const file = mergeInto(structuredClone(pc), phone);
   expect('backup xp', file.xp === 140, `with no shared point (a backup file), XP should take the higher, got ${file.xp}`);
   // The weekly loyalty card: the most cards filled, and the later week it paid.

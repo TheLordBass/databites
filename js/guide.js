@@ -109,6 +109,8 @@ const GUIDES = {
       text: "Type a word to find questions about it. A question's tags lead to every question with that tag." },
     { at: '.p-topics', title: 'Data cleaning, in every language',
       text: 'Questions on tidying messy data: Python, SQL, R and Excel together. Many ask the same thing in more than one language.' },
+    { at: '.p-sets', title: 'A set for one subject',
+      text: "Some subjects have a set of their own. In SQL, Insurance support is interview prep: an insurer's real day-to-day questions, with every industry word explained." },
     { at: '#pick', title: 'Pick one for me',
       text: "Picks a problem in this subject you haven't solved yet, from the easiest level with one left." },
     { at: '.levels .diff-fold', title: 'Problems by level',
@@ -246,6 +248,8 @@ export const WHATS_NEW = {
   // Only functional changes get a step: something new you can do, or a change to how
   // the app works. Not looks, renames, animations or polish.
   steps: [
+    { v: 192, at: '.tab[data-route="practice"]', title: 'Insurance support in SQL',
+      text: "8 new SQL practice questions from an insurer's working day: failed messages, quotes, checking new prices, and getting policies onto the Motor Insurance Database. Find them on Practice, under SQL. Each one explains the industry words." },
     { v: 183, at: '.tab[data-route="tracks"]', title: 'Build it from pieces',
       text: "Stuck in a lesson? Under Nudge me, Build it from pieces gives you the answer cut up and shuffled. Tap the pieces in the order they go, with no typing, then run it." },
     { v: 183, at: '.tab[data-route="practice"]', title: 'From lessons to Practice',
@@ -309,7 +313,7 @@ GUIDES.whatsnew = WHATS_NEW.steps;
 const REWRITTEN = {
   whatsnew: WHATS_NEW.version,
   tracks: 167, lesson: 189, problem: 173, settings: 167,
-  practice: 173, you: 169, interview: 169,
+  practice: 192, you: 169, interview: 169,
   'tip-refills': 182, 'tip-refill': 182,
 };
 // Guides that count as seen along with another: Home's tour covers What's new.

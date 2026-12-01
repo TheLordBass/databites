@@ -30,6 +30,10 @@ const LEVELS = ['easy', 'medium', 'hard'];
 // Topics that cut across the subjects, each a search for its tag (the tagged
 // questions come first, and tests.html checks the search finds only those).
 const TOPICS = [{ tag: 'cleaning', name: 'Data cleaning' }];
+// Sets inside one subject, shown only on that subject's list. Like a topic,
+// each is a search for its tag. Insurance support is interview prep (insurance.js).
+const SETS = [{ tag: 'insurance', name: 'Insurance support', subject: 'sql',
+  about: 'Interview prep for insurance roles: failed messages, quotes, a rates release, the Motor Insurance Database' }];
 const LANGS = { all: 'All', ...LANG_NAMES };
 const ARIA = { python: 'Python code', sql: 'SQL query', dax: 'DAX measures', excel: 'Excel formula', r: 'R code' };
 
@@ -224,6 +228,17 @@ export function renderPractice(mount, ctx) {
           </button>`;
         }).join('')}
       </div>
+
+      ${SETS.filter((s) => s.subject === subject).map((s) => {
+        const list = findProblems(s.tag).map((hit) => hit.p);
+        return `<div class="p-topics p-sets">
+          <span class="label">In ${SUBJECTS[subject].name} only</span>
+          <button class="topic-link" data-topic="${s.tag}">
+            <span><span class="topic-name">${s.name}</span><span class="set-about">${s.about}</span></span>
+            <span class="topic-count">${list.filter(solved).length} of ${list.length}</span>
+          </button>
+        </div>`;
+      }).join('')}
 
       <button class="btn btn-accent btn-block" id="pick">Pick one for me</button>
 

@@ -240,4 +240,15 @@ export const STORIES = {
   c15: 'The loyalty team wants coffee-card sign-ups per month, but the database holds dates from two systems written two ways.',
   c16: "The rota system lets managers type anything, and payroll has found shifts that can't be right. They want the list before paying anyone.",
   c17: "Payroll's rota export arrives as a file the analysts read in pandas. They want the impossible shifts flagged by id.",
+  // Insurance support (insurance.js): a motor insurer that sells through brokers.
+  // A broker is a firm that sells the insurer's policies to customers, using
+  // quoting software made by a software house (SSP, Acturis, Open GI).
+  s57: 'Every new policy reaches the insurer as an electronic message (EDI) from the broker\'s software house. Some fail, and each failure has to be fixed by hand. Your team lead wants yesterday\'s failures split by who sent them and why: if one error from one software house makes most of the pile, that\'s one root cause to fix, not hundreds of policies.',
+  s58: 'Premium leakage is money the insurer should have collected and didn\'t. A customer is quoted a price, buys, and the policy should be written at that price. Pricing wants every policy written for less than its quote, biggest gap first.',
+  s59: 'Quotability is the share of price requests that come back with a price. When brokers can\'t get a price they can\'t sell, so a low figure is lost business, often from a fault. The team checks it for each software house.',
+  s60: 'A rates release is new prices going live. After every release the team does post-live checks: did prices move by what pricing intended? A scheme (a product set up for some brokers, like MOTOR-A) that moved far more, or not at all, needs looking into.',
+  s61: 'By law, every motor policy has to reach the Motor Insurance Database, which the police check, within 7 days of cover starting. A failed message that nobody has fixed holds a policy back. The team works the oldest first, because their clock is nearest to running out.',
+  s62: 'The Motor Insurance Bureau wants 95% of policies loaded within 7 days of cover starting, and can fine an insurer that misses it. The team reports how each month did.',
+  s63: 'A broker switched on to sell normally asks for prices every day. One that has asked for none in a month may have a setup fault (a broken activation) and be losing sales without knowing it.',
+  s64: 'The team wants to hear about a problem before the brokers ring in. A day with far more failed messages than the week before usually means something changed, like a release or a new message template.',
 };
