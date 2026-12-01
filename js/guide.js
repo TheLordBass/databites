@@ -248,8 +248,8 @@ export const WHATS_NEW = {
   // Only functional changes get a step: something new you can do, or a change to how
   // the app works. Not looks, renames, animations or polish.
   steps: [
-    { v: 192, at: '.tab[data-route="practice"]', title: 'Insurance support in SQL',
-      text: "8 new SQL practice questions from an insurer's working day: failed messages, quotes, checking new prices, and getting policies onto the Motor Insurance Database. Find them on Practice, under SQL. Each one explains the industry words." },
+    { v: 193, at: '.tab[data-route="practice"]', title: 'Insurance support in SQL',
+      text: "8 new SQL practice questions from an insurer's working day: failed messages, quotes, checking new prices, and getting policies onto the Motor Insurance Database. Find them on Practice, under SQL. Each one explains the industry words, and How to work it out does the sum by hand on the example, then says what the answer means." },
     { v: 183, at: '.tab[data-route="tracks"]', title: 'Build it from pieces',
       text: "Stuck in a lesson? Under Nudge me, Build it from pieces gives you the answer cut up and shuffled. Tap the pieces in the order they go, with no typing, then run it." },
     { v: 183, at: '.tab[data-route="practice"]', title: 'From lessons to Practice',

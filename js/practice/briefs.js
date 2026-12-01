@@ -11,6 +11,9 @@
      want  what they want you to do, as bullets
      out   exactly what to return, and in what order
      fine  the edge cases: ties, blanks, what counts and what doesn't
+     how   optional: { steps, means }, the sum worked by hand on the example
+           and what the answer tells you. Folded away under the brief. The
+           insurance questions have one, for measures a learner won't know.
 
    Every requirement here must match the question's own prompt and judge:
    the brief only rearranges it. tests.html checks every question has one. */
@@ -1166,6 +1169,15 @@ export const BRIEFS = {
     want: ['Today is 1 December 2026. Keep the messages that **failed** on **30 November**', 'Count them for each software house and error code'],
     out: 'Return `software_house`, `error_code` and `failures`, biggest count first, then by software house, then error code.',
     fine: ['A message just before or just after midnight belongs to that other day.', 'At work, in Postgres: `received_ts::date = CURRENT_DATE - 1`.'],
+    how: {
+      steps: [
+        "Cross out every message that went through fine (`ok`). Only failures need fixing.",
+        "Cross out every message not received on 30 November. In the example that removes one from the 29th and one from 1 December.",
+        "Put what's left into piles: one pile for each software house and error code together. SSP with E104 is one pile, Open GI with E104 is a different one.",
+        "Count each pile: SSP E104 has **3**, Acturis E220 has **1**, Open GI E104 has **1**. Biggest pile first.",
+      ],
+      means: "Most of the failures are one error from one software house. Fix why SSP sends E104 and most of the pile goes away. That's root cause analysis: fix the cause, not each message.",
+    },
   },
   s58: {
     get: [
@@ -1175,18 +1187,50 @@ export const BRIEFS = {
     want: ['Match each policy to its quote', 'Keep the policies charged **less** than they were quoted', 'Work out the shortfall: quoted minus written, rounded to 2 places'],
     out: 'Return `policy_id`, `broker_id`, `quoted`, `written` and `shortfall`, biggest shortfall first, then by policy.',
     fine: ['Charged exactly the quote: not leakage, leave it out.', 'Charged more than the quote: leave it out too.'],
+    how: {
+      steps: [
+        "For each policy, find its quote (they share a `quote_id`) and put the two prices side by side.",
+        "Shortfall = quoted price − price actually charged. Policy 501: 520.00 − 480.00 = **40.00**.",
+        "Policy 504: 980.70 − 905.20 = **75.50**.",
+        "Policy 502 was charged exactly its quote (0, no leak), and 503 was charged **more** than its quote (a negative shortfall), so neither counts.",
+        "Biggest first: 504 (75.50), then 501 (40.00).",
+      ],
+      means: "Each shortfall is money the insurer should have collected. One or two is noise; many from the same broker or scheme points to something set up wrong, like a discount that shouldn't apply.",
+    },
   },
   s59: {
     get: [['`quotes` holds last week\'s price requests:', { quote_id: 'the request', software_house: 'whose software asked', status: '`quoted` (got a price), `declined` (the rules said no) or `error` (something broke)' }]],
     want: ['For each software house, count the requests', 'Work out the percentage that were `quoted`, rounded to 1 place', 'Count the errors'],
     out: 'Return `software_house`, `requests`, `quotability_pct` and `errors`, lowest quotability first, then by software house.',
     fine: ['A software house with no errors shows 0, not empty.', 'Declined isn\'t an error: the rules worked, the answer was no.'],
+    how: {
+      steps: [
+        "Quotability = requests that got a price ÷ all requests × 100. It's the \"hit rate\" for getting a price.",
+        "SSP: 3 requests, 2 quoted. 2 ÷ 3 = 0.667, × 100 = **66.7%**. It had 1 error.",
+        "Acturis: 4 requests, 3 quoted (one was declined). 3 ÷ 4 = **75.0%**, 0 errors.",
+        "Open GI: 3 requests, 1 quoted. 1 ÷ 3 = **33.3%**, 2 errors.",
+        "Lowest first: Open GI, SSP, Acturis.",
+        "In SQL, 2 ÷ 3 with whole numbers gives 0, because SQLite drops the part after the point. Multiplying by `100.0` first (with the .0) keeps the decimals.",
+      ],
+      means: "Open GI gets a price for only a third of requests, and most of its misses are errors, not the rules saying no. Brokers on Open GI are losing sales, so that's the one to look into first. A declined quote is the rules working; an error is something broken.",
+    },
   },
   s60: {
     get: [['`quotes` holds price requests:', { quote_id: 'the request', scheme_id: 'the product it was for, like MOTOR-A', quote_ts: 'when, as text like 2026-11-24 15:20', premium: 'the price given (empty if none)', status: '`quoted`, `declined` or `error`' }]],
     want: ['New prices went live at midnight on 25 November 2026', 'Keep the `quoted` requests from 18 November to 1 December, both days included', 'Label each `before` or `after` the release', 'For each scheme and label, count them and average the premium (2 places)'],
     out: 'Return `scheme_id`, `period`, `quotes` and `avg_premium`. Row order doesn\'t matter.',
     fine: ['A quote at exactly midnight on the 25th is `after`.', 'Declined and errored requests have no real price, so leave them out.', 'At work you\'d compare the change with what pricing intended, say +3%.'],
+    how: {
+      steps: [
+        "Keep only the quotes that got a price, between 18 November and 1 December.",
+        "Label each one: on or after 25 November is `after`, earlier is `before`.",
+        "MOTOR-A before: 500 and 520. Average = (500 + 520) ÷ 2 = **510**. (The quote from 10 November is outside the window.)",
+        "MOTOR-A after: 545 and 551. Average = (545 + 551) ÷ 2 = **548**.",
+        "VAN-B before: 900. After: 1,080 (the errored quote has no price, so it's left out).",
+        "Percentage change = (after − before) ÷ before × 100. MOTOR-A: (548 − 510) ÷ 510 × 100 = **+7.5%**. VAN-B: (1,080 − 900) ÷ 900 × 100 = **+20%**.",
+      ],
+      means: "Compare each change with what pricing meant to do. If they planned +5%, MOTOR-A is close and VAN-B at +20% needs checking: maybe a rate was typed wrong. A scheme that didn't move at all is suspicious too. Before blaming the prices, check the mix of customers hasn't changed, since that moves averages on its own.",
+    },
   },
   s61: {
     get: [
@@ -1196,12 +1240,32 @@ export const BRIEFS = {
     want: ['Today is 1 December 2026. Keep the **failed** messages nobody has fixed yet', 'Work out the whole days from the policy\'s start to today'],
     out: 'Return `msg_id`, `policy_id`, `software_house` and `days_since_start`, most days first, then by message.',
     fine: ['An `ok` message has an empty `resolved_ts` too, because there was nothing to fix. Leave those out.', 'In SQLite, days between dates is `julianday(later) - julianday(earlier)`. At work, in Postgres: `CURRENT_DATE - p.inception_date`.'],
+    how: {
+      steps: [
+        "Keep only messages that **failed** and have no fix time. Message 2 was fixed; message 4 never failed. Both go.",
+        "Look up when each remaining policy's cover started.",
+        "Days since start = today (1 December) − start date. Message 3's policy started 24 November: 25, 26, 27, 28, 29, 30 November and 1 December is **7 days**.",
+        "Message 1: started 28 November, **3 days**. Message 5: started 30 November, **1 day**.",
+        "Most days first: 3, then 1, then 5.",
+      ],
+      means: "Policies must reach the Motor Insurance Database within 7 days. Message 3 is at 7 days, so it's already at the deadline and gets fixed first. Anything at 5 or more is urgent.",
+    },
   },
   s62: {
     get: [['`mid_submissions` holds one row per policy sent to the Motor Insurance Database:', { policy_id: 'the policy', effective_date: 'the day cover starts', loaded_date: 'the day it reached the database, empty (NULL) if not yet' }]],
     want: ['Group the policies by the month of `effective_date`, written like 2026-11', 'Count every policy', 'Work out the percentage loaded within 7 days, rounded to 1 place'],
     out: 'Return `month`, `records` and `pct_within_7d`, in month order.',
     fine: ['Loaded exactly 7 days after: within.', 'Not loaded yet: still counted in `records`, and a miss.', 'At work, in Postgres: `DATE_TRUNC(\'month\', effective_date)` and `loaded_date - effective_date <= 7`.'],
+    how: {
+      steps: [
+        "For each policy, days taken = the day it was loaded − the day cover started.",
+        "October: policy 1 took 2 days (in time). Policy 2 took 10 (late). Policy 3 took exactly 7, which still counts as in time.",
+        "October: 2 in time out of 3. 2 ÷ 3 × 100 = **66.7%**.",
+        "November: policies 4, 6 and 7 took 1, 2 and 1 days (in time). Policy 5 hasn't been loaded at all, so it's late, but it still counts as a policy.",
+        "November: 3 in time out of 4. 3 ÷ 4 × 100 = **75.0%**.",
+      ],
+      means: "The target is 95%. Both months miss it, and missing it can bring fines. The next step is finding out why the late ones were late, usually failed messages that sat unfixed.",
+    },
   },
   s63: {
     get: [
@@ -1211,11 +1275,33 @@ export const BRIEFS = {
     want: ['Today is 1 December 2026: the last 30 days start on 1 November', 'Find the **active** brokers with **no** quotes since then'],
     out: 'Return `broker_id` and `broker_name`, by broker.',
     fine: ['A broker whose last quote was in October counts as quiet.', 'Brokers that are switched off don\'t count.', 'At work, in Postgres: `active_flag = TRUE` and `quote_ts >= CURRENT_DATE - 30`.'],
+    how: {
+      steps: [
+        "Start with the active brokers: B01, B02 and B04 (B03 is switched off, so it's left out).",
+        "Look for each one's quotes since 1 November. B01 has two.",
+        "B02's only quote was on 12 October, before the window, so it has **none** since 1 November.",
+        "B04 has no quotes at all.",
+        "Cross off anyone with a quote. Left: **B02 and B04**.",
+        "In SQL, a LEFT JOIN keeps every broker even with no matching quote; those brokers get empty quote columns, which is how you find them. Put the date rule inside the join, or it throws those empty rows away.",
+      ],
+      means: "A broker who is switched on but has stopped asking for prices may have a setup fault and be losing every sale. It's worth a call before they notice.",
+    },
   },
   s64: {
     get: [['`edi_messages` holds the electronic messages:', { msg_id: 'the message', received_ts: 'when it arrived, as text like 2026-11-30 09:14', status: '`ok` or `failed`' }]],
     want: ['Count the failures each day (every day has some)', 'For each day, average the failures of the **7 days before** it, rounded to 1 place', 'Flag the day `SPIKE` when its failures are more than 1.5 times that average'],
     out: 'Return `day`, `failures`, `prev_7d_avg` and `flag`, newest day first.',
     fine: ['The day itself isn\'t part of its own average.', 'Near the start there are fewer than 7 days before: average what there is. The first day has none, so its average and flag stay empty.', 'At work this runs every morning in Redash with an alert.'],
+    how: {
+      steps: [
+        "Count the failures each day. The example runs 1 to 10 November: 4, 5, 3, 4, 6, 4, 5, 4, 12, 5.",
+        "For 9 November (12 failures), take the 7 days before it, 2 to 8 November: 5 + 3 + 4 + 6 + 4 + 5 + 4 = 31. Average = 31 ÷ 7 = **4.4**.",
+        "Spike line = 1.5 × the average = 1.5 × 4.43 = 6.6. 12 is more than 6.6, so 9 November is a **SPIKE**.",
+        "For 10 November (5 failures): the 7 days before add up to 38, average 5.4, line 8.1. 5 is under it: no spike.",
+        "On 5 November there were 6 failures; the 4 days before average 4, so the line is exactly 6. 6 isn't **more** than 6: no spike.",
+        "1 November has no days before it, so it has no average and no flag.",
+      ],
+      means: "A normal day for this team is 4 or 5 failures; 12 means something changed that day, such as a release or a new message template. Checking each morning means the team finds out before the brokers call.",
+    },
   },
 };

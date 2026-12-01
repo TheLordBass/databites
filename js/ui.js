@@ -552,7 +552,9 @@ export function outputBlocks(out, { sql = false, fail = '', blocks = null, alt =
     situation, what you're given with every column explained, what they want
     you to do, exactly what to return, then the edge cases. Practice
     questions (practice/briefs.js) and lessons' tasks (curriculum/detail)
-    share it. b: { get: [[lead, {column: about}?]], want: [...], out, fine? }. */
+    share it. b: { get: [[lead, {column: about}?]], want: [...], out, fine?,
+    how? }. how: { steps: [...], means } works the sum out by hand on the
+    example, folded away, for someone who has never met the measure. */
 export function briefBlock(b, story = '') {
   const columns = (cols) => `<ul class="brief-cols">${Object.entries(cols)
     .map(([name, about]) => `<li><code>${escapeHTML(name)}</code><span>${inline(about)}</span></li>`).join('')}</ul>`;
@@ -564,7 +566,12 @@ export function briefBlock(b, story = '') {
       <p class="brief-out">${inline(b.out)}</p>
     </div>
     ${b.fine && b.fine.length ? `<p class="brief-head">Good to know</p>
-      <ul class="concept">${b.fine.map((f) => `<li>${inline(f)}</li>`).join('')}</ul>` : ''}`;
+      <ul class="concept">${b.fine.map((f) => `<li>${inline(f)}</li>`).join('')}</ul>` : ''}
+    ${b.how ? `<details class="reveal brief-how">
+      <summary>How to work it out, by hand</summary>
+      <ol class="brief-steps">${b.how.steps.map((s) => `<li>${inline(s)}</li>`).join('')}</ol>
+      ${b.how.means ? `<p class="brief-means"><b>What it tells you:</b> ${inline(b.how.means)}</p>` : ''}
+    </details>` : ''}`;
 }
 
 /** An answer's run, made fit to show as its Expected output: the Excel

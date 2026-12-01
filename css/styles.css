@@ -2488,6 +2488,10 @@ kbd {
 .brief-cols li span { color: var(--ink-2); }
 .brief-out { padding: 10px 12px; border: 1px solid var(--rule); border-radius: 4px; background: var(--paper-2); }
 .brief + .brief-head { margin-top: 4px; }
+.brief-how { margin: 6px 0 4px; }
+.brief-steps { margin: 0 0 12px; padding-left: 22px; }
+.brief-steps li { margin: 0 0 8px; font-size: 15.5px; line-height: 1.55; color: var(--ink-2); }
+.brief-means { margin: 0 0 16px; padding: 10px 12px; border-left: 3px solid var(--accent); background: var(--paper-2); font-size: 15px; line-height: 1.5; }
 .task .brief-story { margin-top: 6px; }
 /* A lesson's worked example (lesson.js, detail/): a fold like Go deeper,
    holding its code coloured like the editor, its result drawn the way a
